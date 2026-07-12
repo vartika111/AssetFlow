@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AssetFlow - Enterprise Asset & Resource Management</title>
+  <meta name="description" content="AssetFlow simplifies and digitizes enterprise physical assets, category lifecycles, and shared resource bookings with role-based validation workflow.">
+  
+  <!-- CSS Stylesheets -->
+  <link rel="stylesheet" href="styles.css">
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- ========================================== -->
+  <!-- 1. AUTHENTICATION CONTAINER (LOGIN/SIGNUP) -->
+  <!-- ========================================== -->
+  <div class="auth-container" id="authContainer">
+    <div class="auth-card" id="loginCard">
+      <div class="auth-header">
+        <i class="fa-solid fa-boxes-stacked"></i>
+        <h1>Welcome to AssetFlow</h1>
+        <p>Enterprise Asset & Resource Management System</p>
+      </div>
+      
+      <form id="loginForm">
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="form-group">
+            <label for="loginEmail">Email Address</label>
+            <input type="email" id="loginEmail" class="form-control" placeholder="name@company.com" required>
+          </div>
+          <div class="form-group">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" class="form-control" placeholder="••••••••" required>
+          </div>
+          <button type="submit" class="btn btn-primary" style="margin-top: 10px;">Sign In</button>
+        </div>
+      </form>
+      
+      <div class="auth-toggle">
+        Don't have an account? <span id="toSignupBtn">Create Employee Account</span>
+      </div>
+    </div>
+
+    <div class="auth-card" id="signupCard" style="display: none;">
+      <div class="auth-header">
+        <i class="fa-solid fa-boxes-stacked"></i>
+        <h1>Create Employee Account</h1>
+        <p>Register as a staff member of your organization</p>
+      </div>
+      
+      <form id="signupForm">
+        <div style="display: flex; flex-direction: column; gap: 16px;">
+          <div class="form-group">
+            <label for="signupName">Full Name</label>
+            <input type="text" id="signupName" class="form-control" placeholder="Jane Doe" required>
+          </div>
+          <div class="form-group">
+            <label for="signupEmail">Work Email Address</label>
+            <input type="email" id="signupEmail" class="form-control" placeholder="name@company.com" required>
+          </div>
+          <div class="form-group">
+            <label for="signupDepartment">Department</label>
+            <select id="signupDepartment" class="form-control" required>
+              <!-- Options populated dynamically -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="signupPassword">Password</label>
+            <input type="password" id="signupPassword" class="form-control" placeholder="••••••••" required>
+          </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="termsCheck" required>
+            <label for="termsCheck" style="font-size: 0.8rem; color: var(--text-muted);">I agree to AssetFlow Terms & Policies</label>
+          </div>
+          <button type="submit" class="btn btn-primary">Sign Up</button>
+        </div>
+      </form>
+      
+      <div class="auth-toggle">
+        Already have an account? <span id="toLoginBtn">Log In</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 2. MAIN APPLICATION WORKSPACE LAYOUT -->
+  <!-- ========================================== -->
+  <div class="app-layout" id="appLayout" style="display: none;">
+    
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <i class="fa-solid fa-boxes-stacked"></i>
+        <h1>AssetFlow</h1>
+      </div>
+      
+      <nav class="sidebar-nav">
+        <button class="nav-link active" data-target="dashboardSection" id="navLinkDashboard">
+          <i class="fa-solid fa-chart-line"></i> Dashboard
+        </button>
+        <button class="nav-link" data-target="orgSetupSection" id="navLinkOrgSetup">
+          <i class="fa-solid fa-sitemap"></i> Organization Setup
+        </button>
+        <button class="nav-link" data-target="assetsSection" id="navLinkAssets">
+          <i class="fa-solid fa-folder-open"></i> Assets Directory
+        </button>
+        <button class="nav-link" data-target="allocationsSection" id="navLinkAllocations">
+          <i class="fa-solid fa-handshake"></i> Allocations & Transfers
+        </button>
+        <button class="nav-link" data-target="bookingsSection" id="navLinkBookings">
+          <i class="fa-solid fa-calendar-check"></i> Book Shared Resources
+        </button>
+        <button class="nav-link" data-target="maintenanceSection" id="navLinkMaintenance">
+          <i class="fa-solid fa-screwdriver-wrench"></i> Maintenance
+        </button>
+        <button class="nav-link" data-target="auditsSection" id="navLinkAudits">
+          <i class="fa-solid fa-clipboard-check"></i> Asset Audits
+        </button>
+        <button class="nav-link" data-target="reportsSection" id="navLinkReports">
+          <i class="fa-solid fa-chart-pie"></i> Reports & Analytics
+        </button>
+        <button class="nav-link" data-target="logsSection" id="navLinkLogs">
+          <i class="fa-solid fa-receipt"></i> System Logs
+        </button>
+      </nav>
+
+      <div style="padding: 20px; border-top: 1px solid var(--border-color);">
+        <button class="nav-link" id="logoutBtn" style="color: var(--status-maintenance);">
+          <i class="fa-solid fa-right-from-bracket"></i> Sign Out
+        </button>
+      </div>
+    </aside>
+
+    <!-- RIGHT CONTAINER WRAPPER -->
+    <main class="main-wrapper">
+      
+      <!-- TOP NAVIGATION BAR -->
+      <header class="top-header">
+        <div class="header-title">
+          <h2 id="currentSectionTitle">Dashboard</h2>
+        </div>
+        
+        <div class="header-actions">
+          
+          <!-- HACKATHON ROLE SWITCHER -->
+          <div class="role-switcher-container" style="display: none;">
+            <label for="roleSwitcherSelect">Role Switcher:</label>
+            <select id="roleSwitcherSelect" class="role-select">
+              <option value="Admin">Admin</option>
+              <option value="Asset Manager">Asset Manager</option>
+              <option value="Department Head">Dept Head</option>
+              <option value="Employee">Employee</option>
+            </select>
+          </div>
+
+          <!-- Notification Bell -->
+          <button class="notifications-trigger" id="notiBellBtn">
+            <i class="fa-solid fa-bell"></i>
+            <span class="notifications-badge" id="notiBadgeCount">0</span>
+          </button>
+          
+          <!-- User Profile -->
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fa-solid fa-circle-user" style="font-size: 1.8rem; color: var(--accent-primary);"></i>
+            <div style="font-size: 0.85rem; text-align: left;">
+              <div style="font-weight: 600;" id="userNameHeader">Jane Doe</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);" id="userRoleHeader">Admin</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Notifications Panel -->
+        <div class="notifications-panel" id="notificationsPanel">
+          <div class="panel-header">
+            <h3>Notifications</h3>
+            <button class="btn btn-secondary btn-sm" id="clearNotisBtn">Clear All</button>
+          </div>
+          <div class="panel-body" id="notificationsList">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </header>
+
+      <!-- VIEW WINDOW CONTAINER -->
+      <div class="view-container">
+        
+        <!-- ========================================== -->
+        <!-- SCREEN 2: DASHBOARD SECTION -->
+        <!-- ========================================== -->
+        <section class="view-section active" id="dashboardSection">
+          <!-- 1. ADMIN/MANAGER DASHBOARD VIEW -->
+          <div id="adminDashboardView">
+            <div class="section-header">
+              <h2>System Overview (Admin)</h2>
+            </div>
+            
+            <!-- KPI Indicator Deck -->
+            <div class="dashboard-kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-icon green"><i class="fa-solid fa-circle-check"></i></div>
+                <div class="kpi-info">
+                  <h4>Available Assets</h4>
+                  <div class="kpi-value" id="kpiAvailable">0</div>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="fa-solid fa-user-tag"></i></div>
+                <div class="kpi-info">
+                  <h4>Allocated</h4>
+                  <div class="kpi-value" id="kpiAllocated">0</div>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon orange"><i class="fa-solid fa-business-time"></i></div>
+                <div class="kpi-info">
+                  <h4>Active Bookings</h4>
+                  <div class="kpi-value" id="kpiActiveBookings">0</div>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon red"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                <div class="kpi-info">
+                  <h4>In Maintenance</h4>
+                  <div class="kpi-value" id="kpiMaintenance">0</div>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon pink"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="kpi-info">
+                  <h4>Overdue Returns</h4>
+                  <div class="kpi-value" id="kpiOverdue">0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Actions & Overdue items -->
+            <div class="dashboard-actions-row">
+              <div class="card">
+                <div class="card-title" style="color: var(--status-maintenance);">
+                  <i class="fa-solid fa-circle-exclamation"></i> Overdue Return Alerts
+                </div>
+                <div class="overdue-list" id="dashboardOverdueList">
+                  <!-- Dynamically filled with overdue returns -->
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title"><i class="fa-solid fa-bolt"></i> Quick Actions</div>
+                <div class="quick-actions-box">
+                  <button class="btn btn-primary" id="qaRegisterBtn"><i class="fa-solid fa-plus"></i> Register Asset</button>
+                  <button class="btn btn-secondary" id="qaBookBtn"><i class="fa-solid fa-calendar-plus"></i> Book Shared Resource</button>
+                  <button class="btn btn-secondary" id="qaMaintenanceBtn"><i class="fa-solid fa-screwdriver-wrench"></i> Raise Repair Request</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 2. EMPLOYEE DASHBOARD VIEW -->
+          <div id="employeeDashboardView" style="display: none;">
+            <div class="section-header">
+              <h2>My Workspace Dashboard</h2>
+            </div>
+
+            <!-- Employee KPIs -->
+            <div class="dashboard-kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="fa-solid fa-box"></i></div>
+                <div class="kpi-info">
+                  <h4>Allocated to Me</h4>
+                  <div class="kpi-value" id="empKpiAllocated">0</div>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon orange"><i class="fa-solid fa-calendar-check"></i></div>
+                <div class="kpi-info">
+                  <h4>My Bookings</h4>
+                  <div class="kpi-value" id="empKpiBookings">0</div>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon red"><i class="fa-solid fa-screwdriver-wrench"></i></div>
+                <div class="kpi-info">
+                  <h4>Open Repair Tickets</h4>
+                  <div class="kpi-value" id="empKpiMaintenance">0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card" style="margin-bottom: 24px;">
+              <div class="card-title"><i class="fa-solid fa-bolt"></i> Quick Actions</div>
+              <div class="quick-actions-box" style="display: flex; gap: 12px; flex-wrap: wrap;">
+                <button class="btn btn-primary" id="empQaRequestAssetBtn"><i class="fa-solid fa-plus-circle"></i> Request Asset</button>
+                <button class="btn btn-secondary" id="empQaBookBtn"><i class="fa-solid fa-calendar-plus"></i> Book Shared Resource</button>
+                <button class="btn btn-secondary" id="empQaMaintenanceBtn"><i class="fa-solid fa-triangle-exclamation"></i> Raise Maintenance Request</button>
+              </div>
+            </div>
+
+            <!-- My Assets Table -->
+            <div class="card" style="margin-bottom: 24px;">
+              <div class="card-title"><i class="fa-solid fa-desktop"></i> Physical Assets Allocated to Me</div>
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Asset Tag</th>
+                      <th>Asset Name</th>
+                      <th>Serial Number</th>
+                      <th>Location</th>
+                      <th>Expected Return</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="empAllocatedAssetsTableBody">
+                    <!-- Dynamic -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Bookings & Maintenance side-by-side -->
+            <div class="dashboard-actions-row">
+              <div class="card">
+                <div class="card-title"><i class="fa-solid fa-calendar-days"></i> My Shared Resource Bookings</div>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Resource</th>
+                        <th>Date</th>
+                        <th>Time Slot</th>
+                        <th>Status</th>
+                        <th>Action</th>
+                      </tr>
+                    </thead>
+                    <tbody id="empBookingsTableBody">
+                      <!-- Dynamic -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+
+              <div class="card">
+                <div class="card-title"><i class="fa-solid fa-receipt"></i> My Maintenance Tickets</div>
+                <div class="table-responsive">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>Asset Tag</th>
+                        <th>Priority</th>
+                        <th>Status</th>
+                        <th>Description</th>
+                      </tr>
+                    </thead>
+                    <tbody id="empMaintenanceTableBody">
+                      <!-- Dynamic -->
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Requests Table -->
+            <div class="card" style="margin-top: 24px;">
+              <div class="card-title"><i class="fa-solid fa-handshake-angle"></i> My Allocation & Transfer Requests</div>
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Asset Tag / Name</th>
+                      <th>Transfer From</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="empRequestsTableBody">
+                    <!-- Dynamic -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3. DEPARTMENT HEAD DASHBOARD VIEW -->
+          <div id="deptHeadDashboardView" style="display: none;">
+            <div class="section-header">
+              <h2>Department Workspace Overview</h2>
+            </div>
+
+            <!-- Dept Head KPIs -->
+            <div class="dashboard-kpi-grid">
+              <div class="kpi-card">
+                <div class="kpi-icon blue"><i class="fa-solid fa-sitemap"></i></div>
+                <div class="kpi-info">
+                  <h4>Department Assets</h4>
+                  <div class="kpi-value" id="deptKpiAssets">0</div>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon pink"><i class="fa-solid fa-hourglass-half"></i></div>
+                <div class="kpi-info">
+                  <h4>Pending Requests (Dept)</h4>
+                  <div class="kpi-value" id="deptKpiPending">0</div>
+                </div>
+              </div>
+              <div class="kpi-card">
+                <div class="kpi-icon orange"><i class="fa-solid fa-calendar-days"></i></div>
+                <div class="kpi-info">
+                  <h4>Department Bookings</h4>
+                  <div class="kpi-value" id="deptKpiBookings">0</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card" style="margin-bottom: 24px;">
+              <div class="card-title"><i class="fa-solid fa-bolt"></i> Quick Actions</div>
+              <div class="quick-actions-box">
+                <button class="btn btn-primary" id="deptQaBookBtn"><i class="fa-solid fa-calendar-plus"></i> Book Shared Resource on Behalf of Department</button>
+              </div>
+            </div>
+
+            <!-- Pending Approvals within Department -->
+            <div class="card" style="margin-bottom: 24px;">
+              <div class="card-title" style="color: var(--status-maintenance);"><i class="fa-solid fa-triangle-exclamation"></i> Action Required: Pending Requests within Department</div>
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Asset</th>
+                      <th>Transfer From</th>
+                      <th>Transfer To</th>
+                      <th>Status</th>
+                      <th>Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="deptPendingTableBody">
+                    <!-- Dynamic -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Department Assets Listing -->
+            <div class="card">
+              <div class="card-title"><i class="fa-solid fa-folder-open"></i> Assets Allocated to Department & Staff</div>
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Asset Tag</th>
+                      <th>Name</th>
+                      <th>Held By</th>
+                      <th>Location</th>
+                      <th>Condition</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="deptAssetsTableBody">
+                    <!-- Dynamic -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 3: ORGANIZATION SETUP (ADMIN ONLY) -->
+        <!-- ========================================== -->
+        <section class="view-section" id="orgSetupSection">
+          <div class="section-header">
+            <h2>Organization Workspace Master Setup</h2>
+          </div>
+          
+          <div class="tabs-nav">
+            <button class="tab-btn active" data-tab="tabDepartments">Departments</button>
+            <button class="tab-btn" data-tab="tabCategories">Asset Categories</button>
+            <button class="tab-btn" data-tab="tabEmployeeDirectory">Employee Directory & Roles</button>
+          </div>
+
+          <!-- TAB A: Department Management -->
+          <div class="tab-content active" id="tabDepartments">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+              <h3 style="font-size: 1.1rem; font-weight: 600;">Department Registry</h3>
+              <button class="btn btn-primary btn-sm" id="btnCreateDept"><i class="fa-solid fa-plus"></i> Create Department</button>
+            </div>
+            
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Department Name</th>
+                    <th>Department Head</th>
+                    <th>Parent Hierarchy</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="orgDeptTableBody">
+                  <!-- Generated dynamic rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB B: Asset Category Management -->
+          <div class="tab-content" id="tabCategories">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px;">
+              <h3 style="font-size: 1.1rem; font-weight: 600;">Asset Category Parameters</h3>
+              <button class="btn btn-primary btn-sm" id="btnCreateCategory"><i class="fa-solid fa-plus"></i> Create Category</button>
+            </div>
+
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Category Name</th>
+                    <th>Warranty Tracking?</th>
+                    <th>Custom Fields</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="orgCategoryTableBody">
+                  <!-- Generated dynamic rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB C: Employee Directory -->
+          <div class="tab-content" id="tabEmployeeDirectory">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 20px; align-items: center;">
+              <h3 style="font-size: 1.1rem; font-weight: 600;">Corporate Directory</h3>
+              <div style="font-size: 0.8rem; color: var(--text-muted); font-weight: 500;">
+                <i class="fa-solid fa-info-circle"></i> Promotion to Department Head or Asset Manager happens here.
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Employee Name</th>
+                    <th>Email</th>
+                    <th>Department</th>
+                    <th>Assigned Role</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+                <tbody id="orgEmployeeTableBody">
+                  <!-- Generated dynamic rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 4: ASSET REGISTRATION & DIRECTORY -->
+        <!-- ========================================== -->
+        <section class="view-section" id="assetsSection">
+          <div class="section-header">
+            <h2>Enterprise Asset Directory</h2>
+            <button class="btn btn-primary" id="btnOpenRegisterAssetModal"><i class="fa-solid fa-plus"></i> Register New Asset</button>
+          </div>
+
+          <!-- Search / Filters row -->
+          <div class="filters-header">
+            <div style="flex-grow: 1; display: flex; gap: 10px;">
+              <input type="text" id="assetSearchInput" class="form-control" placeholder="Search by Asset Tag, Name, Serial Number..." style="max-width: 400px;">
+              <select id="assetCategoryFilter" class="form-control" style="max-width: 200px;">
+                <option value="">All Categories</option>
+                <!-- Filled dynamically -->
+              </select>
+              <select id="assetStatusFilter" class="form-control" style="max-width: 200px;">
+                <option value="">All Statuses</option>
+                <option value="Available">Available</option>
+                <option value="Allocated">Allocated</option>
+                <option value="Reserved">Reserved</option>
+                <option value="Under Maintenance">Under Maintenance</option>
+                <option value="Lost">Lost</option>
+                <option value="Retired">Retired</option>
+                <option value="Disposed">Disposed</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Assets Table -->
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Asset Tag</th>
+                  <th>Name</th>
+                  <th>Category</th>
+                  <th>Acquisition Date</th>
+                  <th>Condition</th>
+                  <th>Location</th>
+                  <th>Bookable?</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="assetTableBody">
+                <!-- Dynamic rows -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 5: ALLOCATIONS & TRANSFERS -->
+        <!-- ========================================== -->
+        <section class="view-section" id="allocationsSection">
+          <div class="section-header">
+            <h2>Allocations & Asset Transfers</h2>
+          </div>
+
+          <div class="tabs-nav">
+            <button class="tab-btn active" data-tab="tabActiveAllocations">Active Allocations</button>
+            <button class="tab-btn" data-tab="tabTransferRequests">Transfer Requests</button>
+          </div>
+
+          <!-- TAB: Active Allocations -->
+          <div class="tab-content active" id="tabActiveAllocations">
+            <div style="margin-bottom: 20px;">
+              <button class="btn btn-primary btn-sm" id="btnOpenAllocateModal"><i class="fa-solid fa-handshake"></i> Allocate Asset</button>
+            </div>
+
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Asset Tag</th>
+                    <th>Asset Name</th>
+                    <th>Held By</th>
+                    <th>Expected Return</th>
+                    <th>Overdue Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="allocationTableBody">
+                  <!-- Dynamic rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TAB: Transfer Requests -->
+          <div class="tab-content" id="tabTransferRequests">
+            <div class="table-responsive">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Asset Tag / Name</th>
+                    <th>From Employee</th>
+                    <th>Requested To</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="transferTableBody">
+                  <!-- Dynamic rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 6: RESOURCE BOOKING -->
+        <!-- ========================================== -->
+        <section class="view-section" id="bookingsSection">
+          <div class="section-header">
+            <h2>Shared Resource Time-slot Booking</h2>
+            <button class="btn btn-primary" id="btnOpenBookingModal"><i class="fa-solid fa-calendar-plus"></i> New Time-slot Booking</button>
+          </div>
+
+          <div class="calendar-layout">
+            <!-- Shared Resources Selector -->
+            <div>
+              <h3 style="font-size: 0.95rem; margin-bottom: 12px; color: var(--text-muted);">Select Shared Resource</h3>
+              <div class="resource-selector-list" id="bookingResourceList">
+                <!-- Dynamically populated options -->
+              </div>
+            </div>
+
+            <!-- Calendar Display -->
+            <div class="card">
+              <div class="calendar-header">
+                <h3 id="calendarSelectedResourceTitle">Room A - Conference Room</h3>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                  <input type="date" id="calendarDateSelect" class="form-control" style="width: 170px;">
+                </div>
+              </div>
+
+              <!-- Day view scheduler layout -->
+              <div class="calendar-grid">
+                <!-- Time columns -->
+                <div class="time-column">
+                  <div class="time-slot-label">09:00 AM</div>
+                  <div class="time-slot-label">10:00 AM</div>
+                  <div class="time-slot-label">11:00 AM</div>
+                  <div class="time-slot-label">12:00 PM</div>
+                  <div class="time-slot-label">01:00 PM</div>
+                  <div class="time-slot-label">02:00 PM</div>
+                  <div class="time-slot-label">03:00 PM</div>
+                  <div class="time-slot-label">04:00 PM</div>
+                  <div class="time-slot-label">05:00 PM</div>
+                  <div class="time-slot-label">06:00 PM</div>
+                  <div class="time-slot-label">07:00 PM</div>
+                  <div class="time-slot-label">08:00 PM</div>
+                </div>
+                <!-- Bookings Column -->
+                <div class="slots-column" id="calendarSlotsColumn">
+                  <!-- Bookings injected dynamically here as absolute positioned cards -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 7: MAINTENANCE MANAGEMENT -->
+        <!-- ========================================== -->
+        <section class="view-section" id="maintenanceSection">
+          <div class="section-header">
+            <h2>Asset Maintenance Workflows</h2>
+            <button class="btn btn-primary" id="btnOpenRaiseMaintenanceModal"><i class="fa-solid fa-triangle-exclamation"></i> Raise Maintenance Request</button>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Asset Tag / Name</th>
+                  <th>Priority</th>
+                  <th>Description</th>
+                  <th>Reported By</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="maintenanceTableBody">
+                <!-- Dynamic rows -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 8: ASSET AUDIT SCREEN -->
+        <!-- ========================================== -->
+        <section class="view-section" id="auditsSection">
+          <div class="section-header">
+            <h2>Organization Asset Audit Cycles</h2>
+            <button class="btn btn-primary" id="btnOpenCreateAuditModal"><i class="fa-solid fa-plus-circle"></i> Create Audit Cycle</button>
+          </div>
+
+          <div class="dashboard-actions-row">
+            <!-- Left panel: active cycles -->
+            <div class="card">
+              <div class="card-title"><i class="fa-solid fa-clock-rotate-left"></i> Active Audit Cycles</div>
+              <div class="table-responsive">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Title</th>
+                      <th>Dept/Location</th>
+                      <th>Auditors</th>
+                      <th>Status</th>
+                      <th>Action</th>
+                    </tr>
+                  </thead>
+                  <tbody id="auditCyclesTableBody">
+                    <!-- Injected dynamically -->
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- Right panel: active audit verification checklist -->
+            <div class="card" id="auditChecklistCard" style="display: none;">
+              <div class="card-title" style="justify-content: space-between;">
+                <span><i class="fa-solid fa-list-check"></i> Audit Checklist</span>
+                <span style="font-size: 0.8rem; font-weight: normal; color: var(--accent-secondary);" id="activeAuditTitleLabel">Audit IT Dept</span>
+              </div>
+              
+              <div class="audit-checklist" id="auditChecklistBody">
+                <!-- Dynamic checklist items -->
+              </div>
+              
+              <div style="display: flex; justify-content: flex-end; margin-top: 15px;">
+                <button class="btn btn-primary btn-sm" id="btnCloseAuditCycleBtn">Close & Finalize Audit</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 9: REPORTS & ANALYTICS -->
+        <!-- ========================================== -->
+        <section class="view-section" id="reportsSection">
+          <div class="section-header">
+            <h2>Enterprise Analytics Dashboard</h2>
+          </div>
+
+          <div class="charts-grid">
+            <div class="card">
+              <div class="card-title"><i class="fa-solid fa-chart-simple"></i> Asset Lifecycle Distribution</div>
+              <div class="chart-wrapper">
+                <canvas id="assetStatusChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><i class="fa-solid fa-calendar-days"></i> Resource Booking Usage Heatmap</div>
+              <div class="chart-wrapper">
+                <canvas id="resourceBookingChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><i class="fa-solid fa-screwdriver-wrench"></i> Maintenance Events by Category</div>
+              <div class="chart-wrapper">
+                <canvas id="maintenanceCategoryChart"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-title"><i class="fa-solid fa-sitemap"></i> Department Asset Allocations</div>
+              <div class="chart-wrapper">
+                <canvas id="departmentAllocationChart"></canvas>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- SCREEN 10: ACTIVITY LOGS & AUDIT TRAIL -->
+        <!-- ========================================== -->
+        <section class="view-section" id="logsSection">
+          <div class="section-header">
+            <h2>System Audit Logs & Notifications</h2>
+          </div>
+
+          <div class="table-responsive">
+            <table>
+              <thead>
+                <tr>
+                  <th>Timestamp</th>
+                  <th>Action</th>
+                  <th>Performed By</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody">
+                <!-- Filled dynamically -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- 3. MODALS AND FORM OVERLAYS -->
+  <!-- ========================================== -->
+
+  <!-- MODAL: REGISTER ASSET -->
+  <div class="modal-overlay" id="registerAssetModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Register New Asset</h3>
+        <button class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="registerAssetForm">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="regAssetName">Asset Name *</label>
+              <input type="text" id="regAssetName" class="form-control" placeholder="MacBook Pro M3" required>
+            </div>
+            <div class="form-group">
+              <label for="regAssetCategory">Category *</label>
+              <select id="regAssetCategory" class="form-control" required>
+                <!-- Loaded dynamically -->
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="regAssetSerial">Serial Number *</label>
+              <input type="text" id="regAssetSerial" class="form-control" placeholder="S/N: C02F87..." required>
+            </div>
+            <div class="form-group">
+              <label for="regAssetCost">Acquisition Cost ($)</label>
+              <input type="number" id="regAssetCost" class="form-control" placeholder="1499" min="0">
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="regAssetLocation">Location *</label>
+              <input type="text" id="regAssetLocation" class="form-control" placeholder="HQ - Floor 3" required>
+            </div>
+            <div class="form-group">
+              <label for="regAssetCondition">Initial Condition *</label>
+              <select id="regAssetCondition" class="form-control" required>
+                <option value="New">New</option>
+                <option value="Good">Good</option>
+                <option value="Fair">Fair</option>
+                <option value="Poor">Poor</option>
+              </select>
+            </div>
+          </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="regAssetIsBookable">
+            <label for="regAssetIsBookable">Flag as Shared Bookable Resource (e.g. rooms, cars, projectors)</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Asset</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ALLOCATE ASSET -->
+  <div class="modal-overlay" id="allocateAssetModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Allocate Asset</h3>
+        <button class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="allocateAssetForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="allocAssetSelect">Select Asset *</label>
+            <select id="allocAssetSelect" class="form-control" required>
+              <!-- Populated dynamically (Available assets only) -->
+            </select>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="allocTargetType">Allocation Target *</label>
+              <select id="allocTargetType" class="form-control" required>
+                <option value="Employee">Employee Checkout</option>
+                <option value="Department">Department Assignment</option>
+              </select>
+            </div>
+            <div class="form-group" id="allocTargetEmployeeGroup">
+              <label for="allocTargetEmployee">Select Employee *</label>
+              <select id="allocTargetEmployee" class="form-control" required>
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            <div class="form-group" id="allocTargetDeptGroup" style="display: none;">
+              <label for="allocTargetDept">Select Department *</label>
+              <select id="allocTargetDept" class="form-control">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="allocReturnDate">Expected Return Date (Optional)</label>
+            <input type="date" id="allocReturnDate" class="form-control">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Proceed Allocation</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: REQUEST ASSET -->
+  <div class="modal-overlay" id="requestAssetModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Request Asset </h3>
+        <button class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="requestAssetForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="reqAssetCategorySelect">Asset Category *</label>
+            <select id="reqAssetCategorySelect" class="form-control" required>
+              <!-- Filled dynamically -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reqAssetSelect">Select Available Asset *</label>
+            <select id="reqAssetSelect" class="form-control" required>
+              <!-- Filled dynamically based on category -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reqAssetReason">Reason for Request*</label>
+            <textarea id="reqAssetReason" class="form-control" rows="3" placeholder="State the project or work requirement..." required></textarea>
+          </div>
+          <div class="form-group">
+            <label for="reqAssetReturnDate">Expected Return Date (Optional)</label>
+            <input type="date" id="reqAssetReturnDate" class="form-control">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Request</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: TRANSFER ASSET -->
+  <div class="modal-overlay" id="transferAssetModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Request Asset Transfer</h3>
+        <button class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="transferAssetForm">
+        <input type="hidden" id="transAssetId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Asset Requested</label>
+            <input type="text" id="transAssetNameDisplay" class="form-control" readonly>
+          </div>
+          <div class="form-group">
+            <label>Current Holder</label>
+            <input type="text" id="transAssetHolderDisplay" class="form-control" readonly>
+          </div>
+          <div class="form-group">
+            <label for="transTargetEmployeeSelect">Transfer To (Destination Employee) *</label>
+            <select id="transTargetEmployeeSelect" class="form-control" required>
+              <!-- Filled dynamically -->
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Request Transfer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RAISE MAINTENANCE -->
+  <div class="modal-overlay" id="raiseMaintenanceModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Raise Repair / Maintenance Request</h3>
+        <button class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="raiseMaintenanceForm">
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group">
+              <label for="maintAssetSelect">Select Asset *</label>
+              <select id="maintAssetSelect" class="form-control" required>
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="maintPriority">Issue Priority *</label>
+              <select id="maintPriority" class="form-control" required>
+                <option value="Low">Low</option>
+                <option value="Medium" selected>Medium</option>
+                <option value="High">High</option>
+                <option value="Critical">Critical</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="maintDescription">Describe Problem Issue *</label>
+            <textarea id="maintDescription" class="form-control" rows="4" placeholder="Explain the symptoms, hardware failure details..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Submit Ticket</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: BOOK RESOURCE -->
+  <div class="modal-overlay" id="bookResourceModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Book Shared Resource Time-slot</h3>
+        <button class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="bookResourceForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="bookResourceSelect">Resource Asset *</label>
+            <select id="bookResourceSelect" class="form-control" required>
+              <!-- Filled dynamically -->
+            </select>
+          </div>
+          <div class="form-group" id="bookOnBehalfGroup" style="display: none;">
+            <input type="checkbox" id="bookOnBehalfCheck" style="margin-right: 8px;">
+            <label for="bookOnBehalfCheck" style="display: inline; font-size: 0.9rem;">Book on behalf of my department</label>
+          </div>
+          <div class="form-group">
+            <label for="bookDate">Date *</label>
+            <input type="date" id="bookDate" class="form-control" required>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="bookStart">Start Time *</label>
+              <input type="time" id="bookStart" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label for="bookEnd">End Time *</label>
+              <input type="time" id="bookEnd" class="form-control" required>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Reserve Slot</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: CREATE AUDIT CYCLE -->
+  <div class="modal-overlay" id="createAuditModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Create Asset Audit Cycle</h3>
+        <button class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="createAuditForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="auditTitleInput">Audit Cycle Title *</label>
+            <input type="text" id="auditTitleInput" class="form-control" placeholder="Annual IT Asset Verification" required>
+          </div>
+          <div class="form-group">
+            <label for="auditDeptSelect">Scope: Target Department *</label>
+            <select id="auditDeptSelect" class="form-control" required>
+              <!-- Filled dynamically -->
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="auditAuditorSelect">Assign Lead Auditor(s) *</label>
+            <select id="auditAuditorSelect" class="form-control" required>
+              <!-- Filled dynamically -->
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Start Audit</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RETURN ASSET WITH CHECK-IN NOTES -->
+  <div class="modal-overlay" id="returnAssetModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Check-In Asset / Mark Returned</h3>
+        <button class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="returnAssetForm">
+        <input type="hidden" id="returnAssetId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label>Asset Tag / Name</label>
+            <input type="text" id="returnAssetNameDisplay" class="form-control" readonly>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="returnConditionSelect">Condition Check-In *</label>
+              <select id="returnConditionSelect" class="form-control" required>
+                <option value="New">New</option>
+                <option value="Good" selected>Good</option>
+                <option value="Fair">Fair</option>
+                <option value="Poor">Poor</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="returnNotes">Check-In Return Notes *</label>
+            <textarea id="returnNotes" class="form-control" rows="3" placeholder="Condition details, missing cords, scratches, etc..." required></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Log Return</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ORG MANAGEMENT - ADD DEPARTMENT -->
+  <div class="modal-overlay" id="orgDeptModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Create Department</h3>
+        <button class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="orgDeptForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="orgDeptNameInput">Department Name *</label>
+            <input type="text" id="orgDeptNameInput" class="form-control" placeholder="Research & Development" required>
+          </div>
+          <div class="form-group">
+            <label for="orgDeptParentSelect">Parent Department (Optional)</label>
+            <select id="orgDeptParentSelect" class="form-control">
+              <option value="">None (Top Level)</option>
+              <!-- Filled dynamically -->
+            </select>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Department</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: ORG MANAGEMENT - ADD CATEGORY -->
+  <div class="modal-overlay" id="orgCategoryModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Create Asset Category</h3>
+        <button class="modal-close"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="orgCategoryForm">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="orgCategoryNameInput">Category Name *</label>
+            <input type="text" id="orgCategoryNameInput" class="form-control" placeholder="Industrial Equipment" required>
+          </div>
+          <div class="checkbox-group">
+            <input type="checkbox" id="orgCategoryWarrantyTracking">
+            <label for="orgCategoryWarrantyTracking">Track warranty fields for this category</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Category</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Javascript Logic Bundle -->
+  <script src="app.js"></script>
+</body>
+</html>
