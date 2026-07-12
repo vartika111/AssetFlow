@@ -39,8 +39,8 @@ let memoryState = {
   ],
   transfers: [],
   bookings: [
-    { id: 1, asset_id: 3, employee_id: 3, date: '2026-07-12', start_time: '09:00:00', end_time: '10:30:00', status: 'Upcoming' },
-    { id: 2, asset_id: 3, employee_id: 4, date: '2026-07-12', start_time: '13:00:00', end_time: '14:30:00', status: 'Completed' }
+    { id: 1, asset_id: 3, employee_id: 3, department_id: null, date: '2026-07-12', start_time: '09:00:00', end_time: '10:30:00', status: 'Upcoming' },
+    { id: 2, asset_id: 3, employee_id: 4, department_id: null, date: '2026-07-12', start_time: '13:00:00', end_time: '14:30:00', status: 'Completed' }
   ],
   maintenance: [
     { id: 1, asset_id: 4, reported_by: 5, description: 'Desk height control motor stuck, won\'t adjust.', priority: 'Medium', status: 'In Progress' }
@@ -229,16 +229,17 @@ function simulateSQLQuery(sql, params) {
     }
 
     if (table === 'bookings') {
-      // params: [asset_id, employee_id, date, start_time, end_time, status]
+      // params: [asset_id, employee_id, department_id, date, start_time, end_time, status]
       const nextId = memoryState.bookings.length + 1;
       const newBook = {
         id: nextId,
         asset_id: params[0],
         employee_id: params[1],
-        date: params[2],
-        start_time: params[3],
-        end_time: params[4],
-        status: params[5] || 'Upcoming'
+        department_id: params[2] || null,
+        date: params[3],
+        start_time: params[4],
+        end_time: params[5],
+        status: params[6] || 'Upcoming'
       };
       memoryState.bookings.push(newBook);
       return { insertId: nextId };
